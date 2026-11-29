@@ -568,3 +568,9 @@ dl.repo { padding: 0; }
   .cmp-video { width: 200%; max-width: none; }
   .cmp .swipe { display: block; }
 }
+
+/* Expandable verifier rules */
+.verifier-details { margin: 1.25rem 0; }
+.verifier-details > summary { cursor: pointer; font-weight: 600; padding: .65rem 0; }
+.verifier-details > summary:hover { color: var(--accent); }
+.verifier-details > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }

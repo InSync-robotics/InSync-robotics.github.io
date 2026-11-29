@@ -122,10 +122,10 @@
         <p class="toc-title">Contents</p>
         <ol>
           <li><a class="plain" href="#tldr">TL;DR</a></li>
-          <li><a href="#problem"><span class="n">1</span> <span>&quot;The Out-of-sync&quot; Problem</span></a></li>
-          <li><a href="#method"><span class="n">2</span> <span>InSync</span></a></li>
-          <li class="sub"><a href="#checks">Two checks per turn</a></li>
-          <li class="sub"><a href="#reward">From flags to reward</a></li>
+          <li><a href="#problem"><span class="n">1</span> <span>The problem</span></a></li>
+          <li><a href="#method"><span class="n">2</span> <span>InSync RL pipeline</span></a></li>
+          <li class="sub"><a href="#checks">World-state verifier</a></li>
+          <li class="sub"><a href="#reward">Credit assignment</a></li>
           <li><a href="#eb-alfred"><span class="n">3</span> <span>Symbolic skills</span></a></li>
           <li class="sub"><a href="#efficiency">Training efficiency</a></li>
           <li><a href="#robolab"><span class="n">4</span> <span>Learned low-level policies</span></a></li>
@@ -156,7 +156,7 @@
 
         <!-- ====================================================== 1 problem -->
         <section id="problem">
-          <h2><span class="num">1</span> &quot;The Out-of-sync&quot; Problem</h2>
+          <h2><span class="num">1</span> The &quot;Out of sync&quot; problem</h2>
           <p>The dual-system design sounds promising: VLMs specialize in high-level reasoning, while low-level policies specialize in precise motion control. System 1 can be implemented using predefined symbolic skills, vision-language-action models (VLAs) such as π₀.₅ <span class="cite">[<a href="#ref-1">1</a>]</span>, or world action models (WAMs) such as Cosmos3-Nano-Policy <span class="cite">[<a href="#ref-2">2</a>]</span>. Sounds like we are one step closer to physical AGI, right?</p>
           <p>But there is a catch: separating reasoning from execution is easy; keeping them in sync is hard. Every executed action can change the world, sometimes in ways the planner did not expect. Existing VLM planners often fail to keep track of these changes. Consider the two examples below:</p>
 
@@ -181,10 +181,10 @@
 
         <!-- ======================================================= 2 method -->
         <section id="method">
-          <h2><span class="num">2</span> InSync: checking every command against the world state teaches the planner to understand execution</h2>
-          <p>During training, a world-state verifier checks every planner command against the simulator&rsquo;s world state, at every turn, and turns each verified inconsistency into a penalty in the planner&rsquo;s reward. Only the System&nbsp;2 planner is trained, with the reinforcement learning algorithm GRPO, and System&nbsp;1 stays frozen.</p>
+          <h2><span class="num">2</span> InSync: Learning to Think Through Actions</h2>
+          <p>We develop a novel <strong>world-state verifier</strong> for reinforcement learning of System 2 while <strong>keeping System 1 frozen</strong>. Beyond the task outcome, the verifier checks planner commands against the simulator's world state and penalizes verified inconsistencies at each turn. The verifier is <strong>rule-based</strong> and <strong>used only during training</strong>, requiring no privileged state at inference. While we train in simulation, the same approach could be extended to real-world RL using state information from existing or additional sensors <span class="cite">[<a href="#ref-16">16</a>]</span>. See the taxonomies and the actual implementation on 2 setups below:</p>
 
-          <h3 id="checks">Two checks per turn</h3>
+          <h3 id="checks">Verifiable Planning Errors</h3>
           <div class="checks">
             <div class="check">
               <p class="when">Before execution</p>
@@ -206,8 +206,10 @@
             </div>
           </div>
 
-          <p>What the verifier tracks depends on the kind of System&nbsp;1. Symbolic skills reject an invalid command, so the verifier follows object states and the rejections the planner has already been told about. A learned policy accepts any sentence and never reports a failure, so the verifier follows object poses and the gripper, and works out from each command which object and which gripper state it presupposes: &ldquo;drop the bottle into the pail&rdquo; needs a bottle in the gripper.</p>
+          <p>Our verifier supports <strong>both symbolic skills and learned low-level policies, including VLAs and WAMs</strong>. Its rules are tailored to the environment and policy, targeting common planning errors involving gripper state, the robot's own state, and repeated invalid commands. See the <a href="#links" data-paper-link>paper</a> and <a href="https://github.com/InSync-robotics/InSync">GitHub repository</a> for the design choices and implementation details.</p>
 
+          <details class="verifier-details">
+            <summary>View verifier rules for both setups</summary>
           <div class="tbl-wrap">
             <table class="rules">
               <thead><tr><th scope="col">System 1</th><th scope="col">The verifier tracks</th><th scope="col">It flags</th></tr></thead>
@@ -225,14 +227,15 @@
               </tbody>
             </table>
           </div>
+          </details>
 
-          <h3 id="reward">From flags to reward</h3>
-          <p>Each rollout is rewarded for task success and penalised for every verified inconsistency. A floor keeps task completion the primary objective, so that a success always beats a failure:</p>
+          <h3 id="reward">Fine-grained Credit Assignment</h3>
+          <p>With verifiable errors identified at each turn, we can incorporate this feedback into the RL process for fine-grained credit assignment. InSync rewards task success and penalizes verified planning inconsistencies. A reward floor keeps task completion the primary objective, so that a success always beats a failure:</p>
           <div class="eq" role="math" aria-label="Reward equals task success minus lambda times the number of verified inconsistencies. If the task succeeded, the reward is at least phi, with phi greater than zero.">
             <span class="lhs">reward</span> = success &minus; &lambda; &times; (verified inconsistencies)<br>
             <span class="lhs">reward</span> &ge; &phi; &gt; 0 <span class="c">&nbsp;if the task succeeded</span>
           </div>
-          <p>Rollouts with the same outcome now receive different rewards when one of them planned more consistently, so even a group that uniformly succeeds or fails carries a learning signal. <strong>The penalty can also be charged to the exact turn that was flagged</strong>, which we call turn-level credit: a successful rollout still pushes down on its inconsistent turn while reinforcing the rest (Figure&nbsp;2).</p>
+          <p><strong>At the episode level,</strong> rollouts with the same task outcome can receive different rewards based on planning consistency. <strong>At the turn level,</strong> penalties are assigned to the specific decisions that caused verified errors, even within successful rollouts (Figure&nbsp;2). This teaches the planner both to complete tasks and to coordinate its reasoning with System 1's execution.</p>
 
           <figure class="fig">
             <div class="fig-frame wide-img">
@@ -245,11 +248,7 @@
             <figcaption><b>Figure 2.</b> GRPO compares the rollouts of a group by episode outcome only. InSync adds the world-state verifier, which marks the turns that contain a planning error (red), also inside a rollout that succeeds, and uses those marks together with the outcome.</figcaption>
           </figure>
 
-          <ul class="keypoints">
-            <li><strong>Rule-based.</strong> The verifier is a set of rules over the simulator state. It uses no learned model and no LLM judge.</li>
-            <li><strong>Training only.</strong> The verifier reads simulator state while the planner is being trained. Nothing privileged is needed at inference.</li>
-            <li><strong>System&nbsp;1 stays frozen.</strong> Only the planner is trained, and the same recipe works across symbolic skill executors, vision-language-action models (&pi;<sub>0.5</sub>) and world-action models (Cosmos3-Nano-Policy).</li>
-          </ul>
+
         </section>
 
         <!-- ==================================================== 3 EB-ALFRED -->
@@ -470,6 +469,7 @@
             <li id="ref-13">Zhou et al. <i>LIBERO-PRO: Towards Robust and Fair Evaluation of Vision-Language-Action Models Beyond Memorization.</i> <a href="https://arxiv.org/abs/2510.03827">arXiv:2510.03827</a>, 2025.</li>
             <li id="ref-14">Ye et al. <i>World Action Models are Zero-shot Policies.</i> <a href="https://arxiv.org/abs/2602.15922">arXiv:2602.15922</a>, 2026. (DreamZero)</li>
             <li id="ref-15">Shi et al. <i>Atomic-WAM: Execution-Grounded Atomic-Motion Reasoning for World Action Models.</i> <a href="https://arxiv.org/abs/2610.20157">arXiv:2610.20157</a>, 2026.</li>
+            <li id="ref-16">Liu et al. <i>REFLECT: Summarizing Robot Experiences for Failure Explanation and Correction.</i> <a href="https://proceedings.mlr.press/v229/liu23g.html">CoRL 2023</a>.</li>
           </ol>
         </section>
 
