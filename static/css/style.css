@@ -574,3 +574,8 @@ dl.repo { padding: 0; }
 .verifier-details > summary { cursor: pointer; font-weight: 600; padding: .65rem 0; }
 .verifier-details > summary:hover { color: var(--accent); }
 .verifier-details > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+/* Results navigation and grouped benchmarks */
+.benchmark + .benchmark { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.article .benchmark > h3 { font-size: 1.45rem; }
+.article .benchmark-subheading { margin: 2.6em 0 .7em; font-size: 1.1rem; line-height: 1.3; font-weight: 600; }

@@ -126,16 +126,16 @@
           <li><a href="#method"><span class="n">2</span> <span>InSync RL pipeline</span></a></li>
           <li class="sub"><a href="#checks">World-state verifier</a></li>
           <li class="sub"><a href="#reward">Credit assignment</a></li>
-          <li><a href="#eb-alfred"><span class="n">3</span> <span>Symbolic skills</span></a></li>
+          <li><a href="#in-domain"><span class="n">3</span> <span>In-domain performance</span></a></li>
+          <li class="sub"><a href="#eb-alfred">EB-ALFRED</a></li>
           <li class="sub"><a href="#efficiency">Training efficiency</a></li>
-          <li><a href="#robolab"><span class="n">4</span> <span>Learned low-level policies</span></a></li>
-          <li><a href="#transfer"><span class="n">5</span> <span>Transfer</span></a></li>
-          <li class="sub"><a href="#unseen-env">Unseen environments</a></li>
-          <li class="sub"><a href="#cross-policy">An unseen low-level policy</a></li>
-          <li><a href="#real-robot"><span class="n">6</span> <span>A real-robot example</span></a></li>
-          <li><a href="#release"><span class="n">7</span> <span>Code, models and data</span></a></li>
+          <li class="sub"><a href="#robolab">RoboLab-120 (Vague)</a></li>
+          <li><a href="#transfer"><span class="n">4</span> <span>Out-of-domain transfer</span></a></li>
+          <li class="sub"><a href="#unseen-env">Unseen Environments</a></li>
+          <li class="sub"><a href="#cross-policy">Cross-policy transfer</a></li>
+          <li><a href="#real-robot"><span class="n">5</span> <span>Real-robot demonstration</span></a></li>
           <li><a class="plain" href="#references">References</a></li>
-          <li><a class="plain" href="#bibtex">BibTeX</a></li>
+          <li><a class="plain" href="#bibtex">Citations</a></li>
         </ol>
       </nav>
 
@@ -148,7 +148,7 @@
           <p><strong>InSync</strong> trains System 2 to stay <strong>in sync</strong> with System 1 by anticipating and adapting to the outcomes of its actions. We achieve this through reinforcement learning with turn-level feedback from a world-state verifier. The verifier is only used during training, and System 1 remains frozen.</p>
           <p>InSync achieves <strong>SOTA performance among open-weight models on EB-ALFRED (83.7%)</strong> using only a 4B model. On RoboLab-120 (Vague), InSync more than doubles the success rate with π₀.₅ (13.9% → 30.3%) and achieves <strong>top-3 on RoboLab (40.8%)</strong> with Cosmos3-Nano-Policy.</p>
           <p>Beyond in-domain performance, InSync generalizes to unseen environments, tasks, and even low-level policies. Notably, a planner trained with π₀.₅ transfers zero-shot to Cosmos3-Nano-Policy, improving its success rate from 20.6% to 35.8%.</p>
-          <p>Everything is open-source. See below for more results and analysis.</p>
+          <p>Everything is open-source. See below for detailed methods, results, and <a href="#real-robot">real-world demo</a>.</p>
 
           <div class="gains" id="gains"></div>
           <p class="note gains-note">Task success (%), all three on the same 0 to 100 scale. Grey: the base planner, or the low-level policy on its own. Orange: with the InSync planner.</p>
@@ -252,8 +252,11 @@
         </section>
 
         <!-- ==================================================== 3 EB-ALFRED -->
-        <section id="eb-alfred">
-          <h2><span class="num">3</span> Symbolic skills: EB-ALFRED</h2>
+        <section id="in-domain">
+          <h2><span class="num">3</span> In-domain performance</h2>
+          <p>We evaluate InSync on EB-ALFRED with symbolic skills and RoboLab-120 (Vague) with learned low-level policies, including VLAs and WAMs.</p>
+          <section class="benchmark" id="eb-alfred">
+          <h3>EB-ALFRED: symbolic skills</h3>
           <p>EB-ALFRED, from EmbodiedBench<span class="cite">[<a href="#ref-4">4</a>]</span>, isolates the planner. System&nbsp;1 is a fixed set of symbolic skills, and at each turn the planner writes a sequence of skill commands. Execution stops when the sequence ends or a command is rejected, and the planner then replans from a new observation and the execution feedback. We train two 4B-class open-weight planners, Qwen3.5-4B<span class="cite">[<a href="#ref-5">5</a>]</span> and Gemma-4-E4B-it<span class="cite">[<a href="#ref-6">6</a>]</span>, and compare InSync with GRPO and GiGPO<span class="cite">[<a href="#ref-7">7</a>]</span> on the 300 validation episodes.</p>
           <p><strong>InSync reaches 83.7% task success with Qwen3.5-4B and 80.7% with Gemma-4-E4B-it, the highest of the four planners on both backbones, and brings planning inconsistency down to 2.18% and 2.83%.</strong> The difference in consistency is clearest on Gemma: GRPO and GiGPO raise success over the base planner but still leave inconsistency at 14.24% and 12.19%. Both InSync planners are also ahead of the earlier embodied planners RoboGPT-R1-3B<span class="cite">[<a href="#ref-8">8</a>]</span>, WAP-7B<span class="cite">[<a href="#ref-9">9</a>]</span> and RoboAgent-3B<span class="cite">[<a href="#ref-10">10</a>]</span>, which are listed in the table view of Figure&nbsp;3 (their numbers are as reported in the respective papers, which use their own data and evaluation protocols).</p>
 
@@ -262,7 +265,7 @@
             <figcaption><b>Figure 3.</b> EB-ALFRED, 300 validation episodes: task success rate, and planning inconsistency rate (the share of executed commands that the verifier flags). Bars are the base (SFT) planner and the GRPO, GiGPO and InSync planners, for two backbones. Dashed lines mark the success rates of two proprietary models for reference; their inconsistency rates are 0.16% (GPT-6-Astra) and 0.54% (GPT-5.6).</figcaption>
           </figure>
 
-          <h3 id="efficiency">Training efficiency</h3>
+          <h4 class="benchmark-subheading" id="efficiency">Training efficiency</h4>
           <p>The verifier only reads simulator state and adds no model forward or backward pass, so the comparison in training compute is like for like. Evaluating checkpoints along training (Figure&nbsp;4), <strong>InSync matches the best success rate GRPO reaches with 3.3&times; fewer RL steps and 3.9&times; fewer training FLOPs</strong>, and matches GRPO&rsquo;s lowest inconsistency with 3.8&times; fewer steps and 4.5&times; fewer FLOPs.</p>
 
           <div class="tiles" id="tiles"></div>
@@ -275,7 +278,7 @@
             <figcaption><b>Figure 4.</b> EB-ALFRED with Qwen3.5-4B: task success (top) and planning inconsistency (bottom) of checkpoints saved along InSync and GRPO training, against RL steps (left) and training compute (right).</figcaption>
           </figure>
 
-          <h3 id="eb-qualitative">What the difference looks like</h3>
+          <h4 class="benchmark-subheading" id="eb-qualitative">What the difference looks like</h4>
           <p>In the videos below the two planners get the same task from the same start state. The base planner asks to pick up a book while it is already holding one, repeats commands that were just rejected, and asks to put something down with an empty hand. The InSync planner completes each task with a single plan in which every command stays consistent with the state as the plan executes.</p>
 
           <figure class="fig cmp" id="cmp-eb">
@@ -301,8 +304,8 @@
         </section>
 
         <!-- ====================================================== 4 RoboLab -->
-        <section id="robolab">
-          <h2><span class="num">4</span> Learned low-level policies: RoboLab-120 with &pi;<sub>0.5</sub> and Cosmos3</h2>
+        <section class="benchmark" id="robolab">
+          <h3>RoboLab-120 (Vague): VLAs and WAMs</h3>
           <p>With a learned low-level policy the interface is harder. The planner writes free-form language, &pi;<sub>0.5</sub> never rejects a command, and nothing reports that a grasp has failed. The planner has to notice from the camera images. We train a Qwen3.5-4B planner over a frozen &pi;<sub>0.5</sub> in RoboLab<span class="cite">[<a href="#ref-11">11</a>]</span> and evaluate it on all 120 RoboLab-120 tasks with vague instructions, three trials per task.</p>
           <p><strong>InSync lifts the planner from 13.9% task success zero-shot to 30.3%, ahead of GRPO (25.6%) and GiGPO (26.9%).</strong> That is also above &pi;<sub>0.5</sub> on its own (17.8%) and above VoLo<span class="cite">[<a href="#ref-12">12</a>]</span> (29.5%). The inconsistency panel shows why outcome-only training is not enough here: GRPO improves success, yet its planner is less consistent with the world state than the untrained zero-shot planner (10.8% against 7.9%). InSync brings inconsistency down to 2.9%.</p>
           <p><strong>With a world-action model as System&nbsp;1 the result holds.</strong> Trained over a frozen Cosmos3-Nano-Policy<span class="cite">[<a href="#ref-2">2</a>]</span>, the InSync planner reaches 40.8% task success, against 34.2% for a GRPO planner trained with it, 28.6% for Cosmos3 with its native reasoner and 31.6% for Atomic-WAM<span class="cite">[<a href="#ref-15">15</a>]</span>. Its inconsistency is 3.4%, against 6.2% for GRPO.</p>
@@ -343,12 +346,14 @@
           </figure>
         </section>
 
-        <!-- ===================================================== 5 transfer -->
+        </section>
+
+        <!-- ===================================================== 4 transfer -->
         <section id="transfer">
-          <h2><span class="num">5</span> Transfer: unseen environments and an unseen low-level policy</h2>
+          <h2><span class="num">4</span> Out-of-domain transfer</h2>
           <p>If a planner has learned to keep track of the world, rather than to exploit one benchmark and one executor, the skill should carry over. We test this in three settings. All of them are zero-shot: the planner is not trained any further.</p>
 
-          <h3 id="unseen-env">Unseen environments</h3>
+          <h3 id="unseen-env">Unseen environments and tasks</h3>
           <p><strong>From EB-ALFRED to EB-Habitat.</strong> The planners trained on EB-ALFRED are evaluated on EB-Habitat, again with symbolic skills. InSync reaches 56.3% with Qwen3.5-4B and 53.7% with Gemma-4-E4B-it, <strong>at least 1.3&times; the task success of GRPO and GiGPO</strong>. On Gemma, the in-domain gains of GRPO and GiGPO almost disappear after the move (39.3% and 39.7%, against 38.3% for the base planner), while InSync keeps its lead.</p>
 
           <figure class="chart-fig">
@@ -377,7 +382,7 @@
             <figcaption><b>Video 3.</b> LIBERO-PRO: the zero-shot (base) planner and the InSync planner, neither trained on LIBERO, over the LIBERO-fine-tuned &pi;<sub>0.5</sub>; example episodes of one task instance. Commands that the verifier flags are in red.</figcaption>
           </figure>
 
-          <h3 id="cross-policy">An unseen low-level policy</h3>
+          <h3 id="cross-policy">Zero-shot transfer across low-level policies</h3>
           <p>The last test changes System&nbsp;1 itself. We take the Qwen3.5-4B planner trained with the vision-language-action model &pi;<sub>0.5</sub> and pair it, unchanged, with the world-action model Cosmos3-Nano-Policy on RoboLab-120.</p>
           <p><strong>The InSync planner raises Cosmos3-Nano-Policy from 20.6% task success to 35.8% without ever having trained with it.</strong> That is above the same policy with its native Cosmos3 reasoner (28.6%) and above the GRPO and GiGPO planners (30.8% and 30.6%). The other world-action systems in the comparison are DreamZero<span class="cite">[<a href="#ref-14">14</a>]</span> at 14.9% and Atomic-WAM<span class="cite">[<a href="#ref-15">15</a>]</span> at 31.6%. The InSync planner also stays the most consistent after the switch, at 4.3% inconsistency against 12.2% for GRPO.</p>
 
@@ -391,8 +396,10 @@
 
         <!-- =================================================== 6 real robot -->
         <section id="real-robot">
-          <h2><span class="num">6</span> A real-robot example</h2>
-          <p>Two of the planners from the RoboLab experiments with &pi;<sub>0.5</sub> can also be put in front of a real robot as they are: the zero-shot Qwen3.5-4B and the InSync planner, which is trained in simulation only. The robot is a bimanual YAM station. System&nbsp;1 is a &pi;<sub>0.5</sub> fine-tuned on teleoperated demonstrations for this robot, with sub-task labels written by the InSync planner and checked by a larger VLM. About every five seconds the planner looks at the top camera and the two wrist cameras and sends the next command.</p>
+          <h2><span class="num">5</span> Real-robot demonstration</h2>
+          <p>So far, everything has been in simulation. What happens if we put the planner on a real robot? We took the InSync planner trained on RoboLab and paired it with a bimanual YAM robot, <strong>without any additional training of System 2</strong>.</p>
+          <p>System 1 is <strong>π₀.₅, fine-tuned on real-world teleoperated demonstrations</strong> collected for this robot. We used the InSync planner to generate sub-task labels, then had a larger VLM check them. Every five seconds or so, the planner gets images from the top camera and two wrist cameras and decides what to do next. For comparison, we also ran the zero-shot Qwen3.5-4B planner with the same low-level policy.</p>
+          <p>Here are two examples: sorting a camera and toy car into bins, and packing objects into a box. InSync completes both. The base planner gets tripped up by failed grasps and loses track of what the grippers are holding—familiar problems from the simulation experiments above.</p>
 
           <figure class="fig cmp" id="cmp-real">
             <div class="cmp-tabs" role="tablist" aria-label="Real-robot tasks">
@@ -414,40 +421,6 @@
             </div>
             <figcaption><b>Video 4.</b> Real robot: the zero-shot (base) planner and the InSync planner over one &pi;<sub>0.5</sub> per clip, fine-tuned for this robot on sub-task labels written by the InSync planner; example episodes, objects placed by hand. The commands are shown as the planner sent them, without marks. The world lines are written by hand from the recorded frames and gripper readings, as are the outcome labels of the first clip, whose InSync side stops when both objects are in their bins. In the second clip the outcome is the station operator&rsquo;s score.</figcaption>
           </figure>
-        </section>
-
-        <!-- ====================================================== 7 release -->
-        <section id="release">
-          <h2><span class="num">7</span> Code, models and data</h2>
-          <p>The <a href="https://github.com/InSync-robotics/InSync">code repository</a> covers training and evaluation for every simulation setting above. It builds on verl for the GRPO trainer and vLLM for rollouts, both patched, with AI2-THOR through EmbodiedBench, Isaac Sim through RoboLab, openpi for &pi;<sub>0.5</sub>, and Cosmos3.</p>
-
-          <dl class="repo">
-            <div><dt>embodiedbench/</dt><dd>EB-ALFRED: SFT, RL (InSync and GRPO) and evaluation. EB-Habitat: zero-shot evaluation.</dd></div>
-            <div><dt>robolab/</dt><dd>RoboLab-120: RL of the planner over a frozen &pi;<sub>0.5</sub>, Cosmos3 or praxis-1-droid executor, and evaluation.</dd></div>
-            <div><dt>libero/</dt><dd>LIBERO-PRO: zero-shot evaluation.</dd></div>
-            <div><dt>common/</dt><dd>The planner prompt and parser, and the world-state judge shared by <code>robolab/</code> and <code>libero/</code>.</dd></div>
-          </dl>
-
-          <p>The <a href="https://huggingface.co/insync-robotics">Hugging Face organisation</a> hosts the four InSync planners and the EB-ALFRED training data.</p>
-
-          <dl class="repo" id="models">
-            <div>
-              <dt><a href="https://huggingface.co/insync-robotics/ebalfred-qwen35-insync">ebalfred-qwen35-insync</a></dt>
-              <dd>Qwen3.5-4B InSync planner for EB-ALFRED. <span class="res">EB-ALFRED: 83.7% task success, 2.18% inconsistency. EB-Habitat, zero-shot: 56.3% task success.</span></dd>
-            </div>
-            <div>
-              <dt><a href="https://huggingface.co/insync-robotics/ebalfred-gemma4-e4b-insync">ebalfred-gemma4-e4b-insync</a></dt>
-              <dd>Gemma-4-E4B-it InSync planner for EB-ALFRED. <span class="res">EB-ALFRED: 80.7% task success, 2.83% inconsistency. EB-Habitat, zero-shot: 53.7% task success.</span></dd>
-            </div>
-            <div>
-              <dt><a href="https://huggingface.co/insync-robotics/robolab-qwen35-insync-planner-pi05">robolab-qwen35-insync-planner-pi05</a></dt>
-              <dd>Qwen3.5-4B InSync planner trained over frozen&nbsp;&pi;<sub>0.5</sub>. <span class="res">RoboLab-120: 30.3% task success with &pi;<sub>0.5</sub>, 35.8% with Cosmos3-Nano-Policy.</span></dd>
-            </div>
-            <div>
-              <dt><a href="https://huggingface.co/insync-robotics/robolab-qwen35-insync-planner-cosmos3">robolab-qwen35-insync-planner-cosmos3</a></dt>
-              <dd>Qwen3.5-4B InSync planner trained over frozen Cosmos3-Nano-Policy. <span class="res">RoboLab-120: 40.8% task success with Cosmos3-Nano-Policy.</span></dd>
-            </div>
-          </dl>
         </section>
 
         <!-- =================================================== references -->
@@ -475,7 +448,7 @@
 
         <!-- ======================================================= BibTeX -->
         <section id="bibtex" class="tight">
-          <h2>BibTeX</h2>
+          <h2>Citations</h2>
           <div class="bibtex-box">
             <button class="copy-btn" id="copy-bib" type="button">
               <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="8" height="8" rx="1.6"/><path d="M9.5 4.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v5A1.5 1.5 0 0 0 3 9.5h1.5"/></svg>
