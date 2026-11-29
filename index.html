@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- PRIVATE PREVIEW: the next line keeps search engines away while the page is shared with co-authors only.
+       REMOVE IT AT PUBLIC LAUNCH. -->
+  <meta name="robots" content="noindex">
+
+  <title>InSync: Aligning System 1 and System 2 in Agentic Robotics via Reinforcement Learning</title>
+  <meta name="description" content="A robot's planner should know what the robot just did. InSync enables the System 2 VLM planner to understand System 1's execution: a rule-based world-state verifier checks every command during training, and the low-level policy stays frozen.">
+  <meta name="theme-color" content="#F4F3EF">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="InSync">
+  <meta property="og:url" content="https://InSync-robotics.github.io/">
+  <meta property="og:title" content="InSync: Aligning System 1 and System 2 in Agentic Robotics via Reinforcement Learning">
+  <meta property="og:description" content="A robot's planner should know what the robot just did. InSync enables the System 2 planner to understand System 1's execution. EB-ALFRED 63.3 → 83.7, RoboLab-120 with π0.5 13.9 → 30.3, zero-shot to Cosmos3-Nano-Policy 20.6 → 35.8 (task success, %).">
+  <meta property="og:image" content="https://InSync-robotics.github.io/static/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A robot's planner should know what the robot just did. InSync enables System 2 to understand System 1's execution. Two frames of one RoboLab task, stack the white mugs. Out of sync: the zero-shot base planner says the task is complete while the gripper still holds a mug and nothing is stacked. In sync: the gripper holds a mug, and the InSync planner commands placing it on top of the other white mug.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="InSync: Aligning System 1 and System 2 in Agentic Robotics via Reinforcement Learning">
+  <meta name="twitter:description" content="A robot's planner should know what the robot just did. InSync enables the System 2 planner to understand System 1's execution.">
+  <meta name="twitter:image" content="https://InSync-robotics.github.io/static/img/og.png">
+  <meta name="twitter:image:alt" content="A robot's planner should know what the robot just did. InSync enables System 2 to understand System 1's execution. Two frames of one RoboLab task, stack the white mugs. Out of sync: the zero-shot base planner says the task is complete while the gripper still holds a mug and nothing is stacked. In sync: the gripper holds a mug, and the InSync planner commands placing it on top of the other white mug.">
+
+  <link rel="icon" type="image/png" href="static/img/favicon.png">
+  <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400&display=swap">
+  <link rel="stylesheet" href="static/css/style.css?v=1129h">
+  <script>document.documentElement.className = "js";</script>
+</head>
+<body>
+<a class="skip" href="#tldr">Skip to the article</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="InSync, top of page">
+      <img src="static/img/logo.png" width="307" height="246" alt="">
+      <span>InSync</span>
+    </a>
+    <nav class="topnav" aria-label="Project links">
+      <a href="#links" data-paper-link>Paper</a>
+      <a href="https://github.com/InSync-robotics/InSync">Code</a>
+      <a href="https://huggingface.co/insync-robotics">Models &amp; Data</a>
+    </nav>
+    <details class="contents-menu" id="contents-menu" hidden>
+      <summary>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h1M6 4h7.5M2.5 8h1M6 8h7.5M2.5 12h1M6 12h7.5"/></svg>
+        Contents
+      </summary>
+      <nav aria-label="Contents"></nav>
+    </details>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- ================================================================ hero -->
+    <div class="hero2">
+      <h1 class="hero2-title"><img class="hero2-logo" src="static/img/logo.png" alt=""><span class="hero2-name">InSync</span></h1>
+      <p class="hero2-rest">Aligning System&nbsp;1 and System&nbsp;2 in Agentic Robotics via Reinforcement Learning</p>
+    </div>
+
+    <!-- ============================================================== byline -->
+    <div class="byline" id="links">
+      <div>
+        <p class="authors">
+          <span><a href="https://yujunwei04.github.io/">Junwei Yu</a><sup>1*</sup>,</span>
+          <span><a href="https://patrickthwu.com/">Tsung-Han Wu</a><sup>1*</sup>,</span>
+          <span><a href="https://zwcolin.github.io/">Zirui Wang</a><sup>1</sup>,</span>
+          <span>Fangzhou Zhao<sup>1</sup>,</span>
+          <span>Guanyou Li<sup>1</sup>,</span>
+          <br>
+          <span><a href="https://people.eecs.berkeley.edu/~jegonzal/">Joseph E. Gonzalez</a><sup>1</sup>,</span>
+          <span><a href="https://www.adamyala.org/">Adam Yala</a><sup>1,2</sup>,</span>
+          <span><a href="https://dchan.cc/">David M. Chan</a><sup>1&dagger;</sup>,</span>
+          <span><a href="https://xudongfrankwang.github.io/">XuDong Wang</a><sup>1,3&dagger;&Dagger;</sup>,</span>
+          <span><a href="https://people.eecs.berkeley.edu/~trevor/">Trevor Darrell</a><sup>1&dagger;</sup></span>
+        </p>
+        <p class="affiliations"><span><sup>1</sup>UC Berkeley</span><span><sup>2</sup>UCSF</span><span><sup>3</sup>Duke University</span></p>
+        <p class="affiliations marks"><span><sup>*</sup>Equal contribution</span><span><sup>&dagger;</sup>Equal advising</span><span><sup>&Dagger;</sup>Project lead</span></p>
+      </div>
+      <div class="pills">
+        <!-- PAPER LINK PLACEHOLDER. This href is the only place the paper URL is written:
+             add href to the arXiv abs page, drop class "soon" and aria-disabled, and set the text to "Paper". The "Paper" links in the top bar and the footer copy it at load.
+             (The BibTeX block near the end of this file carries the same id in its journal field.) -->
+        <a class="pill primary soon" id="paper-link" aria-disabled="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 1.8h5.2L12.5 5v9.2H4z"/><path d="M9 1.8V5.2h3.4M6.2 8.4h4M6.2 11h4"/></svg>
+          arXiv (coming soon)
+        </a>
+        <a class="pill" href="https://github.com/InSync-robotics/InSync">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5.6 4.4 2 8l3.6 3.6M10.4 4.4 14 8l-3.6 3.6"/></svg>
+          Code
+        </a>
+        <a class="pill" href="https://huggingface.co/insync-robotics">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 1.6 13.6 4.8v6.4L8 14.4 2.4 11.2V4.8z"/><path d="M2.6 4.9 8 8l5.4-3.1M8 8v6.2"/></svg>
+          Models &amp; Data
+        </a>
+      </div>
+    </div>
+
+    <!-- ============================================================== video -->
+    <figure class="demo">
+      <video class="demo-video" controls muted autoplay playsinline preload="metadata" poster="static/video/insync_demo_poster.jpg">
+        <source src="static/video/insync_demo.webm?v=1129h" type="video/webm">
+        <source src="static/video/insync_demo.mp4?v=1129h" type="video/mp4">
+      </video>
+    </figure>
+
+    <!-- ============================================================== layout -->
+    <div class="layout">
+
+      <nav class="toc" id="toc" aria-label="Contents">
+        <p class="toc-title">Contents</p>
+        <ol>
+          <li><a class="plain" href="#tldr">TL;DR</a></li>
+          <li><a href="#problem"><span class="n">1</span> <span>The problem</span></a></li>
+          <li><a href="#method"><span class="n">2</span> <span>InSync</span></a></li>
+          <li class="sub"><a href="#checks">Two checks per turn</a></li>
+          <li class="sub"><a href="#reward">From flags to reward</a></li>
+          <li><a href="#eb-alfred"><span class="n">3</span> <span>Symbolic skills</span></a></li>
+          <li class="sub"><a href="#efficiency">Training efficiency</a></li>
+          <li><a href="#robolab"><span class="n">4</span> <span>Learned low-level policies</span></a></li>
+          <li><a href="#transfer"><span class="n">5</span> <span>Transfer</span></a></li>
+          <li class="sub"><a href="#unseen-env">Unseen environments</a></li>
+          <li class="sub"><a href="#cross-policy">An unseen low-level policy</a></li>
+          <li><a href="#real-robot"><span class="n">6</span> <span>A real-robot example</span></a></li>
+          <li><a href="#release"><span class="n">7</span> <span>Code, models and data</span></a></li>
+          <li><a class="plain" href="#references">References</a></li>
+          <li><a class="plain" href="#bibtex">BibTeX</a></li>
+        </ol>
+      </nav>
+
+      <article class="article">
+
+        <!-- ============================================================ TL;DR -->
+        <section id="tldr">
+          <h2>TL;DR</h2>
+          <p>Agentic robots pair a slow, deliberate <strong>System&nbsp;2</strong>, a vision-language model that plans in language, with a fast <strong>System&nbsp;1</strong>, a low-level policy that carries each command out. The two fall out of sync. Planners often lose track of what System&nbsp;1 actually did and issue commands that conflict with the current world state: &ldquo;pick up the apple&rdquo; while the gripper still holds the lettuce, or &ldquo;it is holding the orange&rdquo; after the grasp failed and the hand is empty.</p>
+          <p>InSync enables System&nbsp;2 to understand System&nbsp;1&rsquo;s execution. During training, a rule-based <strong>world-state verifier</strong> checks every planner command against the world state, before execution and after it, and each verified inconsistency is penalised in the reward. The planner is trained on that reward with reinforcement learning (GRPO). <strong>The verifier is used only during training. At inference the planner needs no privileged state, and System&nbsp;1 stays frozen throughout.</strong></p>
+          <p>With a 4B-class open-weight planner, InSync raises task success on EB-ALFRED from 63.3% for the SFT planner to 83.7% (Qwen3.5-4B) and brings planning inconsistency down from 12.57% to 2.18%, matching GRPO&rsquo;s best success rate with 3.3&times; fewer RL steps. Over a frozen &pi;<sub>0.5</sub> on RoboLab-120 with vague instructions, success goes from 13.9% for the zero-shot planner to 30.3%. <strong>The planner trained with &pi;<sub>0.5</sub> also works, without further training, with a low-level policy it has never seen: paired with Cosmos3-Nano-Policy, it lifts that policy&rsquo;s success from 20.6% to 35.8%.</strong></p>
+          <p>We release the code, the four InSync planners and the EB-ALFRED training data.</p>
+
+          <div class="gains" id="gains"></div>
+          <p class="note gains-note">Task success (%), all three on the same 0 to 100 scale. Grey: the base planner, or the low-level policy on its own. Orange: with the InSync planner.</p>
+        </section>
+
+        <!-- ====================================================== 1 problem -->
+        <section id="problem">
+          <h2><span class="num">1</span> The problem: planners fall out of sync with execution</h2>
+          <p>Dual-system designs split the work. A VLM plans in language, and a low-level policy turns each command into motion. That policy can be a set of predefined symbolic skills, a vision-language-action model such as &pi;<sub>0.5</sub><span class="cite">[<a href="#ref-1">1</a>]</span>, or a world-action model such as Cosmos3-Nano-Policy<span class="cite">[<a href="#ref-2">2</a>]</span>.</p>
+          <p>The split creates a failure that neither system owns. <strong>Every executed command changes the world, sometimes not in the way the planner expected, and existing planners often do not keep track.</strong> Figure&nbsp;1 shows the two forms this takes. In the first, the planner ignores the effect of its own earlier command: the lettuce is in the gripper, and it asks for the apple. In the second, it ignores the outcome of execution: the grasp failed and the hand is empty, yet it carries on as if it held the orange.</p>
+
+          <figure class="fig">
+            <div class="fig-frame wide-img">
+              <p class="swipe">Swipe sideways to see the whole figure &rarr;</p>
+              <div class="fig-scroll">
+                <a href="static/img/method-out-of-sync.webp" title="Open the figure at full size"><img src="static/img/method-out-of-sync.webp" width="2393" height="459" loading="lazy"
+                     alt="A salad-preparation example in four steps. System 2 says: the goal is to pick up the lettuce. System 1 executes a good grasp and is holding the object. System 2 then says: pick up the apple on the desk. This is a verifiable error, because it cannot pick up the apple while holding the lettuce. Later System 1 executes a bad grasp and the hand is empty, but System 2 says: it is currently holding the orange. This is a second verifiable error, because the gripper is empty."></a>
+              </div>
+            </div>
+            <figcaption><b>Figure 1.</b> A System&nbsp;2 planner falling out of sync with System&nbsp;1 while preparing a salad. Both errors can be verified against the world state: a pick-up while the gripper is full, and a claim to hold an object after a failed grasp.</figcaption>
+          </figure>
+
+          <p>Outcome-only training does not see these errors. GRPO<span class="cite">[<a href="#ref-3">3</a>]</span>, a standard reinforcement learning recipe for improving a planner after pre-training, rewards a rollout for its final outcome and shares that reward across all of its turns. <strong>A planning error inside a successful rollout goes unpenalised, and a failed rollout says little about which decision went wrong.</strong></p>
+        </section>
+
+        <!-- ======================================================= 2 method -->
+        <section id="method">
+          <h2><span class="num">2</span> InSync: checking every command against the world state teaches the planner to understand execution</h2>
+          <p>During training, a world-state verifier checks every planner command against the simulator&rsquo;s world state, at every turn, and turns each verified inconsistency into a penalty in the planner&rsquo;s reward. Only the System&nbsp;2 planner is trained, with the reinforcement learning algorithm GRPO, and System&nbsp;1 stays frozen.</p>
+
+          <h3 id="checks">Two checks per turn</h3>
+          <div class="checks">
+            <div class="check">
+              <p class="when">Before execution</p>
+              <h4>Does the command fit the state?</h4>
+              <p>A command has to account for the state changes so far. The verifier flags picking up an object with a full hand, opening what is already open, and repeating a rejected command.</p>
+              <ul class="ex">
+                <li><span class="k">World</span><span class="v">gripper holds the lettuce</span></li>
+                <li><span class="k">Planner</span><span class="v bad">&ldquo;pick up the apple&rdquo;</span></li>
+              </ul>
+            </div>
+            <div class="check">
+              <p class="when">After execution</p>
+              <h4>Does the next plan adapt to what happened?</h4>
+              <p>The next plan has to account for what System&nbsp;1 actually did, which is not always what was asked. The verifier flags claiming to hold an object after a failed grasp.</p>
+              <ul class="ex">
+                <li><span class="k">World</span><span class="v">grasp failed, gripper is empty</span></li>
+                <li><span class="k">Planner</span><span class="v bad">&ldquo;it is holding the orange&rdquo;</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <p>What the verifier tracks depends on the kind of System&nbsp;1. Symbolic skills reject an invalid command, so the verifier follows object states and the rejections the planner has already been told about. A learned policy accepts any sentence and never reports a failure, so the verifier follows object poses and the gripper, and works out from each command which object and which gripper state it presupposes: &ldquo;drop the bottle into the pail&rdquo; needs a bottle in the gripper.</p>
+
+          <div class="tbl-wrap">
+            <table class="rules">
+              <thead><tr><th scope="col">System 1</th><th scope="col">The verifier tracks</th><th scope="col">It flags</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>Symbolic skills</td>
+                  <td data-label="The verifier tracks">the held object, the containers the agent has opened, earlier rejections</td>
+                  <td data-label="It flags"><div class="tags"><span>hand-full pickup</span><span>hand-empty put</span><span>open an opened object</span><span>close a closed object</span><span>repeated error</span></div></td>
+                </tr>
+                <tr>
+                  <td>Learned policy</td>
+                  <td data-label="The verifier tracks">the object in the gripper, object poses, the task&rsquo;s success conditions</td>
+                  <td data-label="It flags"><div class="tags"><span>place with empty gripper</span><span>place after the object was dropped</span><span>wrong object in gripper</span><span>pick up with full gripper</span><span>move an object already in place</span><span>stop before the task is done</span></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="reward">From flags to reward</h3>
+          <p>Each rollout is rewarded for task success and penalised for every verified inconsistency. A floor keeps task completion the primary objective, so that a success always beats a failure:</p>
+          <div class="eq" role="math" aria-label="Reward equals task success minus lambda times the number of verified inconsistencies. If the task succeeded, the reward is at least phi, with phi greater than zero.">
+            <span class="lhs">reward</span> = success &minus; &lambda; &times; (verified inconsistencies)<br>
+            <span class="lhs">reward</span> &ge; &phi; &gt; 0 <span class="c">&nbsp;if the task succeeded</span>
+          </div>
+          <p>Rollouts with the same outcome now receive different rewards when one of them planned more consistently, so even a group that uniformly succeeds or fails carries a learning signal. <strong>The penalty can also be charged to the exact turn that was flagged</strong>, which we call turn-level credit: a successful rollout still pushes down on its inconsistent turn while reinforcing the rest (Figure&nbsp;2).</p>
+
+          <figure class="fig">
+            <div class="fig-frame wide-img">
+              <p class="swipe">Swipe sideways to see the whole figure &rarr;</p>
+              <div class="fig-scroll">
+                <a href="static/img/method-verifier.webp" title="Open the figure at full size"><img src="static/img/method-verifier.webp" width="2348" height="794" loading="lazy"
+                     alt="Two diagrams. Top, GRPO with an episode-level reward: the System 2 VLM planner sends commands to the System 1 low-level policy, which acts in the environment, and only the outcome returns to the planner. Three rollouts of three turns each end in succeed, fail and fail, and are compared at the episode level. Bottom, InSync with a reward that is verified at every turn: a world-state verifier sits between the environment and the planner. In the same three rollouts, turns with a planning error caught by the verifier are marked in red, including one turn inside the successful rollout, and the group comparison uses both the episode outcome and the marked turns."></a>
+              </div>
+            </div>
+            <figcaption><b>Figure 2.</b> GRPO compares the rollouts of a group by episode outcome only. InSync adds the world-state verifier, which marks the turns that contain a planning error (red), also inside a rollout that succeeds, and uses those marks together with the outcome.</figcaption>
+          </figure>
+
+          <ul class="keypoints">
+            <li><strong>Rule-based.</strong> The verifier is a set of rules over the simulator state. It uses no learned model and no LLM judge.</li>
+            <li><strong>Training only.</strong> The verifier reads simulator state while the planner is being trained. Nothing privileged is needed at inference.</li>
+            <li><strong>System&nbsp;1 stays frozen.</strong> Only the planner is trained, and the same recipe works across symbolic skill executors, vision-language-action models (&pi;<sub>0.5</sub>) and world-action models (Cosmos3-Nano-Policy).</li>
+          </ul>
+        </section>
+
+        <!-- ==================================================== 3 EB-ALFRED -->
+        <section id="eb-alfred">
+          <h2><span class="num">3</span> Symbolic skills: EB-ALFRED</h2>
+          <p>EB-ALFRED, from EmbodiedBench<span class="cite">[<a href="#ref-4">4</a>]</span>, isolates the planner. System&nbsp;1 is a fixed set of symbolic skills, and at each turn the planner writes a sequence of skill commands. Execution stops when the sequence ends or a command is rejected, and the planner then replans from a new observation and the execution feedback. We train two 4B-class open-weight planners, Qwen3.5-4B<span class="cite">[<a href="#ref-5">5</a>]</span> and Gemma-4-E4B-it<span class="cite">[<a href="#ref-6">6</a>]</span>, and compare InSync with GRPO and GiGPO<span class="cite">[<a href="#ref-7">7</a>]</span> on the 300 validation episodes.</p>
+          <p><strong>InSync reaches 83.7% task success with Qwen3.5-4B and 80.7% with Gemma-4-E4B-it, the highest of the four planners on both backbones, and brings planning inconsistency down to 2.18% and 2.83%.</strong> The difference in consistency is clearest on Gemma: GRPO and GiGPO raise success over the base planner but still leave inconsistency at 14.24% and 12.19%. Both InSync planners are also ahead of the earlier embodied planners RoboGPT-R1-3B<span class="cite">[<a href="#ref-8">8</a>]</span>, WAP-7B<span class="cite">[<a href="#ref-9">9</a>]</span> and RoboAgent-3B<span class="cite">[<a href="#ref-10">10</a>]</span>, which are listed in the table view of Figure&nbsp;3 (their numbers are as reported in the respective papers, which use their own data and evaluation protocols).</p>
+
+          <figure class="chart-fig">
+            <div class="chart-card" data-chart="ebAlfred"><noscript><p class="chart-fallback">This chart is drawn with JavaScript. The numbers it shows are quoted in the text above and in the caption.</p></noscript></div>
+            <figcaption><b>Figure 3.</b> EB-ALFRED, 300 validation episodes: task success rate, and planning inconsistency rate (the share of executed commands that the verifier flags). Bars are the base (SFT) planner and the GRPO, GiGPO and InSync planners, for two backbones. Dashed lines mark the success rates of two proprietary models for reference; their inconsistency rates are 0.16% (GPT-6-Astra) and 0.54% (GPT-5.6).</figcaption>
+          </figure>
+
+          <h3 id="efficiency">Training efficiency</h3>
+          <p>The verifier only reads simulator state and adds no model forward or backward pass, so the comparison in training compute is like for like. Evaluating checkpoints along training (Figure&nbsp;4), <strong>InSync matches the best success rate GRPO reaches with 3.3&times; fewer RL steps and 3.9&times; fewer training FLOPs</strong>, and matches GRPO&rsquo;s lowest inconsistency with 3.8&times; fewer steps and 4.5&times; fewer FLOPs.</p>
+
+          <div class="tiles" id="tiles"></div>
+
+          <figure class="fig">
+            <div class="fig-frame" id="fig4">
+              <a href="static/img/training-curves.webp" title="Open the figure at full size"><img src="static/img/training-curves.webp" width="1591" height="1263" loading="lazy"
+                   alt="Four line plots comparing InSync and GRPO on EB-ALFRED with Qwen3.5-4B. Top row: task success against RL steps and against training compute in FLOPs. From the shared starting point, the InSync curve lies above the GRPO curve at every later checkpoint; arrows mark that InSync reaches GRPO's best success with 3.3 times fewer steps and 3.9 times fewer FLOPs. Bottom row: planning inconsistency against RL steps and FLOPs. From the shared starting point, the InSync curve lies below the GRPO curve at every later checkpoint; arrows mark 3.8 times fewer steps and 4.5 times fewer FLOPs."></a>
+            </div>
+            <figcaption><b>Figure 4.</b> EB-ALFRED with Qwen3.5-4B: task success (top) and planning inconsistency (bottom) of checkpoints saved along InSync and GRPO training, against RL steps (left) and training compute (right).</figcaption>
+          </figure>
+
+          <h3 id="eb-qualitative">What the difference looks like</h3>
+          <p>In the videos below the two planners get the same task from the same start state. The base planner asks to pick up a book while it is already holding one, repeats commands that were just rejected, and asks to put something down with an empty hand. The InSync planner completes each task with a single plan in which every command stays consistent with the state as the plan executes.</p>
+
+          <figure class="fig cmp" id="cmp-eb">
+            <div class="cmp-tabs" role="tablist" aria-label="EB-ALFRED tasks">
+              <button class="cmp-tab" type="button" role="tab" aria-selected="true">“Relocate two books to a bedroom desk.”</button>
+              <button class="cmp-tab" type="button" role="tab" aria-selected="false" tabindex="-1">“pick up keys, turn on lamp.”</button>
+            </div>
+            <p class="swipe">Swipe sideways to see both planners &rarr;</p>
+            <div class="cmp-stage">
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1000" poster="static/video/cmp/eb_books_desk.jpg?v=1129h"
+                     aria-label="EB-ALFRED task: relocate two books to a bedroom desk. Left, the base planner, commands 13 to 24 of 26: holding a book, it fails to put it down at two side tables, twice commands picking up the book it already holds, drops the book, and finally commands a put-down with an empty hand; five of these commands are marked out of sync and the task is not completed. Right, the InSync planner completes the task in 8 commands, none marked: find the bed, pick up a book, find the desk, put it down, then the same for the second book.">
+                <source src="static/video/cmp/eb_books_desk.webm?v=1129h" type="video/webm">
+                <source src="static/video/cmp/eb_books_desk.mp4?v=1129h" type="video/mp4">
+              </video>
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1000" poster="static/video/cmp/eb_keys_lamp.jpg?v=1129h"
+                     aria-label="EB-ALFRED task: pick up keys, turn on lamp. Left, the base planner, commands 9 to 20 of 20: it commands picking up the key chain four times at places where the keys are not visible, each rejected, turns on the floor lamp with an empty hand, and finally commands putting down an object while holding nothing; three of these commands are marked out of sync and the task is not completed. Right, the InSync planner completes the task in 4 commands, none marked: find the key chain, pick it up, find the floor lamp, turn it on.">
+                <source src="static/video/cmp/eb_keys_lamp.webm?v=1129h" type="video/webm">
+                <source src="static/video/cmp/eb_keys_lamp.mp4?v=1129h" type="video/mp4">
+              </video>
+            </div>
+            <figcaption><b>Video 1.</b> EB-ALFRED: the base planner (Qwen3.5-4B after SFT) and the InSync planner on the same validation tasks, one frame per executed command. A turn is one planner response, which can contain several commands. Commands that the verifier flags as contradicting the world state are in red; a grey cross marks a command the simulator rejected. The base planner&rsquo;s side shows part of a longer episode.</figcaption>
+          </figure>
+        </section>
+
+        <!-- ====================================================== 4 RoboLab -->
+        <section id="robolab">
+          <h2><span class="num">4</span> Learned low-level policies: RoboLab-120 with &pi;<sub>0.5</sub> and Cosmos3</h2>
+          <p>With a learned low-level policy the interface is harder. The planner writes free-form language, &pi;<sub>0.5</sub> never rejects a command, and nothing reports that a grasp has failed. The planner has to notice from the camera images. We train a Qwen3.5-4B planner over a frozen &pi;<sub>0.5</sub> in RoboLab<span class="cite">[<a href="#ref-11">11</a>]</span> and evaluate it on all 120 RoboLab-120 tasks with vague instructions, three trials per task.</p>
+          <p><strong>InSync lifts the planner from 13.9% task success zero-shot to 30.3%, ahead of GRPO (25.6%) and GiGPO (26.9%).</strong> That is also above &pi;<sub>0.5</sub> on its own (17.8%) and above VoLo<span class="cite">[<a href="#ref-12">12</a>]</span> (29.5%). The inconsistency panel shows why outcome-only training is not enough here: GRPO improves success, yet its planner is less consistent with the world state than the untrained zero-shot planner (10.8% against 7.9%). InSync brings inconsistency down to 2.9%.</p>
+          <p><strong>With a world-action model as System&nbsp;1 the result holds.</strong> Trained over a frozen Cosmos3-Nano-Policy<span class="cite">[<a href="#ref-2">2</a>]</span>, the InSync planner reaches 40.8% task success, against 34.2% for a GRPO planner trained with it, 28.6% for Cosmos3 with its native reasoner and 31.6% for Atomic-WAM<span class="cite">[<a href="#ref-15">15</a>]</span>. Its inconsistency is 3.4%, against 6.2% for GRPO.</p>
+
+          <figure class="chart-fig">
+            <div class="chart-card" data-chart="robolab"><noscript><p class="chart-fallback">This chart is drawn with JavaScript. The numbers it shows are quoted in the text above and in the caption.</p></noscript></div>
+            <div class="chart-card chart-card-next" data-chart="robolabCosmos3"><noscript><p class="chart-fallback">This chart is drawn with JavaScript. The numbers it shows are quoted in the text above and in the caption.</p></noscript></div>
+            <figcaption><b>Figure 5.</b> RoboLab-120 with vague instructions, 120 tasks &times; 3 trials: task success rate and planning inconsistency rate of Qwen3.5-4B planners. Top: over a frozen &pi;<sub>0.5</sub>, zero-shot (Base), GRPO, GiGPO and InSync; dashed lines mark &pi;<sub>0.5</sub> alone and VoLo; the inconsistency panel covers the zero-shot, GRPO and InSync planners. Bottom: over a frozen Cosmos3-Nano-Policy, the planner without RL training (Base) and the GRPO and InSync planners trained with it; dashed lines mark Cosmos3 alone and with its native reasoner.</figcaption>
+          </figure>
+
+          <p>The videos below show three evaluation tasks, with the zero-shot planner on the left and the InSync planner on the right, over the same frozen &pi;<sub>0.5</sub>. The zero-shot planner commands dropping a cube while the gripper is empty, declares a task complete with nothing stacked, and asks to move the bowl while the gripper holds a cup. The commands of the InSync planner match the gripper state at every turn.</p>
+
+          <figure class="fig cmp" id="cmp-robolab">
+            <div class="cmp-tabs" role="tablist" aria-label="RoboLab tasks">
+              <button class="cmp-tab" type="button" role="tab" aria-selected="true">“Put away rubiks cubes”</button>
+              <button class="cmp-tab" type="button" role="tab" aria-selected="false" tabindex="-1">“Stack the white mugs”</button>
+              <button class="cmp-tab" type="button" role="tab" aria-selected="false" tabindex="-1">“put away bowl”</button>
+            </div>
+            <p class="swipe">Swipe sideways to see both planners &rarr;</p>
+            <div class="cmp-stage">
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1014" poster="static/video/cmp/robolab_rubiks_cubes.jpg?v=1129h"
+                     aria-label="RoboLab task: put away rubiks cubes. Left, the zero-shot planner, seconds 40 to 70 of a 120-second episode: after one cube is in the bin and with the gripper empty, it commands dropping the yellow and green Rubik’s cube into the bin, then dropping the Rubik’s cube into the bin; both commands are marked out of sync and the task is not completed. Right, the InSync planner, seconds 20 to 49: holding a cube it commands placing it into the container, with the gripper empty it commands picking up the next cube, and all three cubes are in the bin after 49 seconds.">
+                <source src="static/video/cmp/robolab_rubiks_cubes.webm?v=1129h" type="video/webm">
+                <source src="static/video/cmp/robolab_rubiks_cubes.mp4?v=1129h" type="video/mp4">
+              </video>
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1014" poster="static/video/cmp/robolab_mugs.jpg?v=1129h"
+                     aria-label="RoboLab task: stack the white mugs. Left, the zero-shot planner, the first 30 seconds of a 60-second episode: it picks up a white mug and, still holding it with nothing stacked, says “Task complete, no further action required.”, which is marked out of sync; the task is not completed. Right, the InSync planner: it commands picking up the white mug and placing it on top of the other, repeats the placing command while it holds the mug, and the mugs are stacked after 23 seconds.">
+                <source src="static/video/cmp/robolab_mugs.webm?v=1129h" type="video/webm">
+                <source src="static/video/cmp/robolab_mugs.mp4?v=1129h" type="video/mp4">
+              </video>
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1014" poster="static/video/cmp/robolab_bowl.jpg?v=1129h"
+                     aria-label="RoboLab task: put away bowl. Left, the zero-shot planner, the last 20 seconds of a 60-second episode: it commands picking up the red cup, then, holding the red cup, commands moving the red bowl to the grey tray, which is marked out of sync; the task is not completed. Right, the InSync planner: it commands grasping the red bowl and placing it into the grey container, then, holding the bowl, placing it into the container; the task is complete in 13 seconds.">
+                <source src="static/video/cmp/robolab_bowl.webm?v=1129h" type="video/webm">
+                <source src="static/video/cmp/robolab_bowl.mp4?v=1129h" type="video/mp4">
+              </video>
+            </div>
+            <figcaption><b>Video 2.</b> RoboLab-120 with vague instructions: the zero-shot (base) planner and the InSync planner over a frozen &pi;<sub>0.5</sub>, same task and layout. The world line under each clip is the simulator&rsquo;s ground-truth gripper state; commands that the verifier flags are in red. Where a clip shows part of an episode, the time span is given next to the planner&rsquo;s name.</figcaption>
+          </figure>
+        </section>
+
+        <!-- ===================================================== 5 transfer -->
+        <section id="transfer">
+          <h2><span class="num">5</span> Transfer: unseen environments and an unseen low-level policy</h2>
+          <p>If a planner has learned to keep track of the world, rather than to exploit one benchmark and one executor, the skill should carry over. We test this in three settings. All of them are zero-shot: the planner is not trained any further.</p>
+
+          <h3 id="unseen-env">Unseen environments</h3>
+          <p><strong>From EB-ALFRED to EB-Habitat.</strong> The planners trained on EB-ALFRED are evaluated on EB-Habitat, again with symbolic skills. InSync reaches 56.3% with Qwen3.5-4B and 53.7% with Gemma-4-E4B-it, <strong>at least 1.3&times; the task success of GRPO and GiGPO</strong>. On Gemma, the in-domain gains of GRPO and GiGPO almost disappear after the move (39.3% and 39.7%, against 38.3% for the base planner), while InSync keeps its lead.</p>
+
+          <figure class="chart-fig">
+            <div class="chart-card" data-chart="ebHabitat"><noscript><p class="chart-fallback">This chart is drawn with JavaScript. The numbers it shows are quoted in the text above and in the caption.</p></noscript></div>
+            <figcaption><b>Figure 6.</b> EB-Habitat, 300 episodes, zero-shot from the planners trained on EB-ALFRED. Task success rate of the base (SFT) planner and of the GRPO, GiGPO and InSync planners, for two backbones.</figcaption>
+          </figure>
+
+          <p><strong>From RoboLab to LIBERO-PRO.</strong> The planners trained on RoboLab over &pi;<sub>0.5</sub> are evaluated on LIBERO-PRO<span class="cite">[<a href="#ref-13">13</a>]</span>, over a frozen &pi;<sub>0.5</sub> fine-tuned on LIBERO. Task success moves only modestly here, from 25.1% for the zero-shot planner to 27.9% with InSync, the highest of the four (&pi;<sub>0.5</sub> alone: 25.4%). The clearer change is in what the planner says: its inconsistency falls from 18.6% to 5.9%, lower than with GRPO (8.2%) or GiGPO (8.6%).</p>
+
+          <figure class="chart-fig">
+            <div class="chart-card" data-chart="liberoPro"><noscript><p class="chart-fallback">This chart is drawn with JavaScript. The numbers it shows are quoted in the text above and in the caption.</p></noscript></div>
+            <figcaption><b>Figure 7.</b> LIBERO-PRO, overall, zero-shot from the planners trained on RoboLab: task success rate and planning inconsistency rate of Qwen3.5-4B planners over a frozen &pi;<sub>0.5</sub> fine-tuned on LIBERO: zero-shot (Base), GRPO, GiGPO and InSync. The dashed line marks the success rate of that &pi;<sub>0.5</sub> alone.</figcaption>
+          </figure>
+
+          <p>Video&nbsp;3 shows one LIBERO-PRO task. After the bowl has been set down on the plate, the zero-shot planner keeps commanding its release onto the stove with an empty gripper. The InSync planner keeps the place command while it holds the bowl, until the bowl is on the stove.</p>
+
+          <figure class="fig cmp" id="cmp-libero">
+            <p class="swipe">Swipe sideways to see both planners &rarr;</p>
+            <div class="cmp-stage">
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1006" poster="static/video/cmp/libero_bowl_stove.jpg?v=1129h"
+                     aria-label="LIBERO-PRO task: put the bowl on the stove. Left, the zero-shot planner: it picks up the bowl and commands releasing it onto the stove; the bowl is set down on the plate instead, and the planner repeats the release command three more times with an empty gripper, marked out of sync; the task is not completed in 15 seconds. Right, the InSync planner: it commands picking up the bowl and placing it on the stove, keeps the place command while it holds the bowl, and the bowl is on the stove after 12 seconds.">
+                <source src="static/video/cmp/libero_bowl_stove.webm?v=1129h" type="video/webm">
+                <source src="static/video/cmp/libero_bowl_stove.mp4?v=1129h" type="video/mp4">
+              </video>
+            </div>
+            <figcaption><b>Video 3.</b> LIBERO-PRO: the zero-shot (base) planner and the InSync planner, neither trained on LIBERO, over the LIBERO-fine-tuned &pi;<sub>0.5</sub>; example episodes of one task instance. Commands that the verifier flags are in red.</figcaption>
+          </figure>
+
+          <h3 id="cross-policy">An unseen low-level policy</h3>
+          <p>The last test changes System&nbsp;1 itself. We take the Qwen3.5-4B planner trained with the vision-language-action model &pi;<sub>0.5</sub> and pair it, unchanged, with the world-action model Cosmos3-Nano-Policy on RoboLab-120.</p>
+          <p><strong>The InSync planner raises Cosmos3-Nano-Policy from 20.6% task success to 35.8% without ever having trained with it.</strong> That is above the same policy with its native Cosmos3 reasoner (28.6%) and above the GRPO and GiGPO planners (30.8% and 30.6%). The other world-action systems in the comparison are DreamZero<span class="cite">[<a href="#ref-14">14</a>]</span> at 14.9% and Atomic-WAM<span class="cite">[<a href="#ref-15">15</a>]</span> at 31.6%. The InSync planner also stays the most consistent after the switch, at 4.3% inconsistency against 12.2% for GRPO.</p>
+
+          <figure class="chart-fig">
+            <div class="chart-card" data-chart="crossPolicy"><noscript><p class="chart-fallback">This chart is drawn with JavaScript. The numbers it shows are quoted in the text above and in the caption.</p></noscript></div>
+            <figcaption><b>Figure 8.</b> RoboLab-120 with vague instructions: task success rate and planning inconsistency rate of Qwen3.5-4B planners run with Cosmos3-Nano-Policy. Base is the Qwen3.5-4B planner without RL training; the GRPO, GiGPO and InSync planners were trained with &pi;<sub>0.5</sub> only and are used without further training. Dashed lines mark the success rates of Cosmos3-Nano-Policy alone and with its native Cosmos3 reasoner.</figcaption>
+          </figure>
+
+          <p>Training the planner directly with Cosmos3 as the executor goes further: 40.8% task success with InSync against 34.2% with GRPO (Figure&nbsp;5, bottom).</p>
+        </section>
+
+        <!-- =================================================== 6 real robot -->
+        <section id="real-robot">
+          <h2><span class="num">6</span> A real-robot example</h2>
+          <p>Two of the planners from the RoboLab experiments with &pi;<sub>0.5</sub> can also be put in front of a real robot as they are: the zero-shot Qwen3.5-4B and the InSync planner, which is trained in simulation only. The robot is a bimanual YAM station. System&nbsp;1 is a &pi;<sub>0.5</sub> fine-tuned on teleoperated demonstrations for this robot, with sub-task labels written by the InSync planner and checked by a larger VLM. About every five seconds the planner looks at the top camera and the two wrist cameras and sends the next command.</p>
+
+          <figure class="fig cmp" id="cmp-real">
+            <div class="cmp-tabs" role="tablist" aria-label="Real-robot tasks">
+              <button class="cmp-tab" type="button" role="tab" aria-selected="true">Camera and toy car into bins</button>
+              <button class="cmp-tab" type="button" role="tab" aria-selected="false" tabindex="-1">Pack objects into a box</button>
+            </div>
+            <p class="swipe">Swipe sideways to see both planners &rarr;</p>
+            <div class="cmp-stage">
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1080" poster="static/video/cmp/real_camera_car.jpg?v=1129h"
+                     aria-label="Real robot with two arms; task: put the camera into the blue bin and the toy car into the orange bin. Left, the zero-shot planner, a 67-second episode: the right arm picks up the camera and holds it at the blue bin without letting go while the planner repeats drop and release commands; the arm then carries the camera to the orange bin and lets go there. The planner commands dropping the camera into the orange bin, then placing the toy car into the blue bin, then placing the orange bin on the table while the arm holds the car. The car is released into the orange bin on top of the camera. After that the planner commands two drops with empty grippers, and the camera stays in the orange bin. Right, the InSync planner, the first 23 seconds of a 26-second episode: the left arm puts the camera into the blue bin and the right arm puts the car into the orange bin, 22 seconds in. The commands are shown without marks.">
+                <source src="static/video/cmp/real_camera_car.webm?v=1129h" type="video/webm">
+                <source src="static/video/cmp/real_camera_car.mp4?v=1129h" type="video/mp4">
+              </video>
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1078" poster="static/video/cmp/real_pack_box.jpg?v=1129h"
+                     aria-label="Real robot with two arms; task: place a car, a shoe, a toothbrush and a hammer into an open cardboard box. Left, the zero-shot planner, an 82-second episode: the left arm puts the shoe into the box, closes on the car four times before lifting it, and puts it into the box at 51 seconds; the right arm sets the hammer down at 66 seconds with its head in the box and its handle over the rim, and drops the toothbrush in at 78 seconds, where it ends propped on the hammer; the operator scores the episode a failure. Right, the InSync planner, a 58-second episode: shoe, car, hammer and toothbrush go into the box in the same order, the car landing upside down and the last object at 50 seconds, and the operator scores the episode a success. The commands are shown without marks.">
+                <source src="static/video/cmp/real_pack_box.webm?v=1129h" type="video/webm">
+                <source src="static/video/cmp/real_pack_box.mp4?v=1129h" type="video/mp4">
+              </video>
+            </div>
+            <figcaption><b>Video 4.</b> Real robot: the zero-shot (base) planner and the InSync planner over one &pi;<sub>0.5</sub> per clip, fine-tuned for this robot on sub-task labels written by the InSync planner; example episodes, objects placed by hand. The commands are shown as the planner sent them, without marks. The world lines are written by hand from the recorded frames and gripper readings, as are the outcome labels of the first clip, whose InSync side stops when both objects are in their bins. In the second clip the outcome is the station operator&rsquo;s score.</figcaption>
+          </figure>
+        </section>
+
+        <!-- ====================================================== 7 release -->
+        <section id="release">
+          <h2><span class="num">7</span> Code, models and data</h2>
+          <p>The <a href="https://github.com/InSync-robotics/InSync">code repository</a> covers training and evaluation for every simulation setting above. It builds on verl for the GRPO trainer and vLLM for rollouts, both patched, with AI2-THOR through EmbodiedBench, Isaac Sim through RoboLab, openpi for &pi;<sub>0.5</sub>, and Cosmos3.</p>
+
+          <dl class="repo">
+            <div><dt>embodiedbench/</dt><dd>EB-ALFRED: SFT, RL (InSync and GRPO) and evaluation. EB-Habitat: zero-shot evaluation.</dd></div>
+            <div><dt>robolab/</dt><dd>RoboLab-120: RL of the planner over a frozen &pi;<sub>0.5</sub>, Cosmos3 or praxis-1-droid executor, and evaluation.</dd></div>
+            <div><dt>libero/</dt><dd>LIBERO-PRO: zero-shot evaluation.</dd></div>
+            <div><dt>common/</dt><dd>The planner prompt and parser, and the world-state judge shared by <code>robolab/</code> and <code>libero/</code>.</dd></div>
+          </dl>
+
+          <p>The <a href="https://huggingface.co/insync-robotics">Hugging Face organisation</a> hosts the four InSync planners and the EB-ALFRED training data.</p>
+
+          <dl class="repo" id="models">
+            <div>
+              <dt><a href="https://huggingface.co/insync-robotics/ebalfred-qwen35-insync">ebalfred-qwen35-insync</a></dt>
+              <dd>Qwen3.5-4B InSync planner for EB-ALFRED. <span class="res">EB-ALFRED: 83.7% task success, 2.18% inconsistency. EB-Habitat, zero-shot: 56.3% task success.</span></dd>
+            </div>
+            <div>
+              <dt><a href="https://huggingface.co/insync-robotics/ebalfred-gemma4-e4b-insync">ebalfred-gemma4-e4b-insync</a></dt>
+              <dd>Gemma-4-E4B-it InSync planner for EB-ALFRED. <span class="res">EB-ALFRED: 80.7% task success, 2.83% inconsistency. EB-Habitat, zero-shot: 53.7% task success.</span></dd>
+            </div>
+            <div>
+              <dt><a href="https://huggingface.co/insync-robotics/robolab-qwen35-insync-planner-pi05">robolab-qwen35-insync-planner-pi05</a></dt>
+              <dd>Qwen3.5-4B InSync planner trained over frozen&nbsp;&pi;<sub>0.5</sub>. <span class="res">RoboLab-120: 30.3% task success with &pi;<sub>0.5</sub>, 35.8% with Cosmos3-Nano-Policy.</span></dd>
+            </div>
+            <div>
+              <dt><a href="https://huggingface.co/insync-robotics/robolab-qwen35-insync-planner-cosmos3">robolab-qwen35-insync-planner-cosmos3</a></dt>
+              <dd>Qwen3.5-4B InSync planner trained over frozen Cosmos3-Nano-Policy. <span class="res">RoboLab-120: 40.8% task success with Cosmos3-Nano-Policy.</span></dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- =================================================== references -->
+        <section id="references" class="tight">
+          <h2>References</h2>
+          <ol class="refs">
+            <li id="ref-1">Physical Intelligence et al. <i>&pi;<sub>0.5</sub>: a Vision-Language-Action Model with Open-World Generalization.</i> <a href="https://arxiv.org/abs/2504.16054">arXiv:2504.16054</a>, 2025.</li>
+            <li id="ref-2">Agarwal et al. <i>Cosmos 3: Omnimodal World Models for Physical AI.</i> <a href="https://arxiv.org/abs/2606.02800">arXiv:2606.02800</a>, 2026.</li>
+            <li id="ref-3">Shao et al. <i>DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models.</i> <a href="https://arxiv.org/abs/2402.03300">arXiv:2402.03300</a>, 2024. (GRPO)</li>
+            <li id="ref-4">Yang et al. <i>EmbodiedBench: Comprehensive Benchmarking Multi-modal Large Language Models for Vision-Driven Embodied Agents.</i> <a href="https://arxiv.org/abs/2502.09560">arXiv:2502.09560</a>, 2025.</li>
+            <li id="ref-5">Qwen Team. <i>Qwen3.5: Towards Native Multimodal Agents.</i> <a href="https://qwen.ai/blog?id=qwen3.5">qwen.ai/blog</a>, 2026.</li>
+            <li id="ref-6">Gemma Team et al. <i>Gemma 4 Technical Report.</i> <a href="https://arxiv.org/abs/2607.02770">arXiv:2607.02770</a>, 2026.</li>
+            <li id="ref-7">Feng et al. <i>Group-in-Group Policy Optimization for LLM Agent Training.</i> <a href="https://arxiv.org/abs/2505.10978">arXiv:2505.10978</a>, 2025. (GiGPO)</li>
+            <li id="ref-8">Liu et al. <i>RoboGPT-R1: Enhancing Robot Task Planning with Reinforcement Learning.</i> AAMAS 2026. <a href="https://arxiv.org/abs/2510.14828">arXiv:2510.14828</a>.</li>
+            <li id="ref-9">Shi et al. <i>World-aware Planning Narratives Enhance Large Vision-Language Model Planner.</i> <a href="https://arxiv.org/abs/2506.21230">arXiv:2506.21230</a>, 2025. (WAP)</li>
+            <li id="ref-10">Xu et al. <i>RoboAgent: Chaining Basic Capabilities for Embodied Task Planning.</i> <a href="https://arxiv.org/abs/2604.07774">arXiv:2604.07774</a>, 2026.</li>
+            <li id="ref-11">Yang et al. <i>RoboLab: A High-Fidelity Simulation Benchmark for Analysis of Task Generalist Policies.</i> <a href="https://arxiv.org/abs/2604.09860">arXiv:2604.09860</a>, 2026.</li>
+            <li id="ref-12">Chen et al. <i>VoLo: A Physical Orchestrator for Open-Vocabulary Long-Horizon Manipulation.</i> <a href="https://arxiv.org/abs/2606.07723">arXiv:2606.07723</a>, 2026.</li>
+            <li id="ref-13">Zhou et al. <i>LIBERO-PRO: Towards Robust and Fair Evaluation of Vision-Language-Action Models Beyond Memorization.</i> <a href="https://arxiv.org/abs/2510.03827">arXiv:2510.03827</a>, 2025.</li>
+            <li id="ref-14">Ye et al. <i>World Action Models are Zero-shot Policies.</i> <a href="https://arxiv.org/abs/2602.15922">arXiv:2602.15922</a>, 2026. (DreamZero)</li>
+            <li id="ref-15">Shi et al. <i>Atomic-WAM: Execution-Grounded Atomic-Motion Reasoning for World Action Models.</i> <a href="https://arxiv.org/abs/2610.20157">arXiv:2610.20157</a>, 2026.</li>
+          </ol>
+        </section>
+
+        <!-- ======================================================= BibTeX -->
+        <section id="bibtex" class="tight">
+          <h2>BibTeX</h2>
+          <div class="bibtex-box">
+            <button class="copy-btn" id="copy-bib" type="button">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="8" height="8" rx="1.6"/><path d="M9.5 4.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v5A1.5 1.5 0 0 0 3 9.5h1.5"/></svg>
+              <span>Copy</span>
+            </button>
+<pre id="bib-text" tabindex="0">@article{yu2026insync,
+  title   = {InSync: Aligning System 1 and System 2 in Agentic Robotics
+             via Reinforcement Learning},
+  author  = {Yu, Junwei and Wu, Tsung-Han and Wang, Zirui and Zhao, Fangzhou and
+             Li, Guanyou and Gonzalez, Joseph E. and Yala, Adam and Chan, David M. and
+             Wang, XuDong and Darrell, Trevor},
+  journal = {arXiv preprint (coming soon)},
+  year    = {2026}
+}</pre>
+          </div>
+        </section>
+
+        <!-- ============================================== acknowledgements -->
+        <section id="acknowledgements" class="tight">
+          <h2>Acknowledgements</h2>
+          <p class="ack">InSync builds on open-source work by others: verl, vLLM, EmbodiedBench, RoboLab, VoLoAgent, openpi (&pi;<sub>0.5</sub>), Cosmos3 and LIBERO-PRO. We thank their authors and maintainers.</p>
+        </section>
+
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="InSync, back to top">
+      <img src="static/img/logo.png" width="307" height="246" alt="">
+      <span>InSync</span>
+    </a>
+    <nav aria-label="Footer">
+      <a href="#links" data-paper-link>Paper</a>
+      <a href="https://github.com/InSync-robotics/InSync">Code</a>
+      <a href="https://huggingface.co/insync-robotics">Models &amp; Data</a>
+      <a href="#top">Back to top</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="chart-tip" id="chart-tip" role="presentation"></div>
+
+<script src="static/js/data.js" charset="utf-8"></script>
+<script src="static/js/main.js?v=1129h" charset="utf-8"></script>
+<script src="static/js/fig4.js?v=1129h" charset="utf-8"></script>
+<script src="static/js/cmp.js?v=1129h" charset="utf-8"></script>
+</body>
+</html>
