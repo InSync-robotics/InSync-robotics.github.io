@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400&display=swap">
-  <link rel="stylesheet" href="static/css/style.css?v=1129h">
+  <link rel="stylesheet" href="static/css/style.css?v=1201a">
   <script>document.documentElement.className = "js";</script>
 </head>
 <body>
@@ -110,8 +110,8 @@
     <!-- ============================================================== video -->
     <figure class="demo">
       <video class="demo-video" controls muted autoplay playsinline preload="metadata" poster="static/video/insync_demo_poster.jpg">
-        <source src="static/video/insync_demo.webm?v=1129h" type="video/webm">
-        <source src="static/video/insync_demo.mp4?v=1129h" type="video/mp4">
+        <source src="static/video/insync_demo.webm?v=1201a" type="video/webm">
+        <source src="static/video/insync_demo.mp4?v=1201a" type="video/mp4">
       </video>
     </figure>
 
@@ -288,15 +288,15 @@
             </div>
             <p class="swipe">Swipe sideways to see both planners &rarr;</p>
             <div class="cmp-stage">
-              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1000" poster="static/video/cmp/eb_books_desk.jpg?v=1129h"
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1000" poster="static/video/cmp/eb_books_desk.jpg?v=1201a"
                      aria-label="EB-ALFRED task: relocate two books to a bedroom desk. Left, the base planner, commands 13 to 24 of 26: holding a book, it fails to put it down at two side tables, twice commands picking up the book it already holds, drops the book, and finally commands a put-down with an empty hand; five of these commands are marked out of sync and the task is not completed. Right, the InSync planner completes the task in 8 commands, none marked: find the bed, pick up a book, find the desk, put it down, then the same for the second book.">
-                <source src="static/video/cmp/eb_books_desk.webm?v=1129h" type="video/webm">
-                <source src="static/video/cmp/eb_books_desk.mp4?v=1129h" type="video/mp4">
+                <source src="static/video/cmp/eb_books_desk.webm?v=1201a" type="video/webm">
+                <source src="static/video/cmp/eb_books_desk.mp4?v=1201a" type="video/mp4">
               </video>
-              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1000" poster="static/video/cmp/eb_keys_lamp.jpg?v=1129h"
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1000" poster="static/video/cmp/eb_keys_lamp.jpg?v=1201a"
                      aria-label="EB-ALFRED task: pick up keys, turn on lamp. Left, the base planner, commands 9 to 20 of 20: it commands picking up the key chain four times at places where the keys are not visible, each rejected, turns on the floor lamp with an empty hand, and finally commands putting down an object while holding nothing; three of these commands are marked out of sync and the task is not completed. Right, the InSync planner completes the task in 4 commands, none marked: find the key chain, pick it up, find the floor lamp, turn it on.">
-                <source src="static/video/cmp/eb_keys_lamp.webm?v=1129h" type="video/webm">
-                <source src="static/video/cmp/eb_keys_lamp.mp4?v=1129h" type="video/mp4">
+                <source src="static/video/cmp/eb_keys_lamp.webm?v=1201a" type="video/webm">
+                <source src="static/video/cmp/eb_keys_lamp.mp4?v=1201a" type="video/mp4">
               </video>
             </div>
             <figcaption><b>Video 1.</b> EB-ALFRED: the base planner (Qwen3.5-4B after SFT) and the InSync planner on the same validation tasks, one frame per executed command. A turn is one planner response, which can contain several commands. Commands that the verifier flags as contradicting the world state are in red; a grey cross marks a command the simulator rejected. The base planner&rsquo;s side shows part of a longer episode.</figcaption>
@@ -326,20 +326,20 @@
             </div>
             <p class="swipe">Swipe sideways to see both planners &rarr;</p>
             <div class="cmp-stage">
-              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1014" poster="static/video/cmp/robolab_rubiks_cubes.jpg?v=1129h"
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1014" poster="static/video/cmp/robolab_rubiks_cubes.jpg?v=1201a"
                      aria-label="RoboLab task: put away rubiks cubes. Left, the zero-shot planner, seconds 40 to 70 of a 120-second episode: after one cube is in the bin and with the gripper empty, it commands dropping the yellow and green Rubik’s cube into the bin, then dropping the Rubik’s cube into the bin; both commands are marked out of sync and the task is not completed. Right, the InSync planner, seconds 20 to 49: holding a cube it commands placing it into the container, with the gripper empty it commands picking up the next cube, and all three cubes are in the bin after 49 seconds.">
-                <source src="static/video/cmp/robolab_rubiks_cubes.webm?v=1129h" type="video/webm">
-                <source src="static/video/cmp/robolab_rubiks_cubes.mp4?v=1129h" type="video/mp4">
+                <source src="static/video/cmp/robolab_rubiks_cubes.webm?v=1201a" type="video/webm">
+                <source src="static/video/cmp/robolab_rubiks_cubes.mp4?v=1201a" type="video/mp4">
               </video>
-              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1014" poster="static/video/cmp/robolab_mugs.jpg?v=1129h"
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1014" poster="static/video/cmp/robolab_mugs.jpg?v=1201a"
                      aria-label="RoboLab task: stack the white mugs. Left, the zero-shot planner, the first 30 seconds of a 60-second episode: it picks up a white mug and, still holding it with nothing stacked, says “Task complete, no further action required.”, which is marked out of sync; the task is not completed. Right, the InSync planner: it commands picking up the white mug and placing it on top of the other, repeats the placing command while it holds the mug, and the mugs are stacked after 23 seconds.">
-                <source src="static/video/cmp/robolab_mugs.webm?v=1129h" type="video/webm">
-                <source src="static/video/cmp/robolab_mugs.mp4?v=1129h" type="video/mp4">
+                <source src="static/video/cmp/robolab_mugs.webm?v=1201a" type="video/webm">
+                <source src="static/video/cmp/robolab_mugs.mp4?v=1201a" type="video/mp4">
               </video>
-              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1014" poster="static/video/cmp/robolab_bowl.jpg?v=1129h"
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1014" poster="static/video/cmp/robolab_bowl.jpg?v=1201a"
                      aria-label="RoboLab task: put away bowl. Left, the zero-shot planner, the last 20 seconds of a 60-second episode: it commands picking up the red cup, then, holding the red cup, commands moving the red bowl to the grey tray, which is marked out of sync; the task is not completed. Right, the InSync planner: it commands grasping the red bowl and placing it into the grey container, then, holding the bowl, placing it into the container; the task is complete in 13 seconds.">
-                <source src="static/video/cmp/robolab_bowl.webm?v=1129h" type="video/webm">
-                <source src="static/video/cmp/robolab_bowl.mp4?v=1129h" type="video/mp4">
+                <source src="static/video/cmp/robolab_bowl.webm?v=1201a" type="video/webm">
+                <source src="static/video/cmp/robolab_bowl.mp4?v=1201a" type="video/mp4">
               </video>
             </div>
             <figcaption><b>Video 2.</b> RoboLab-120 with vague instructions: the zero-shot (base) planner and the InSync planner over a frozen &pi;<sub>0.5</sub>, same task and layout. The world line under each clip is the simulator&rsquo;s ground-truth gripper state; commands that the verifier flags are in red. Where a clip shows part of an episode, the time span is given next to the planner&rsquo;s name.</figcaption>
@@ -373,10 +373,10 @@
           <figure class="fig cmp" id="cmp-libero">
             <p class="swipe">Swipe sideways to see both planners &rarr;</p>
             <div class="cmp-stage">
-              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1006" poster="static/video/cmp/libero_bowl_stove.jpg?v=1129h"
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1006" poster="static/video/cmp/libero_bowl_stove.jpg?v=1201a"
                      aria-label="LIBERO-PRO task: put the bowl on the stove. Left, the zero-shot planner: it picks up the bowl and commands releasing it onto the stove; the bowl is set down on the plate instead, and the planner repeats the release command three more times with an empty gripper, marked out of sync; the task is not completed in 15 seconds. Right, the InSync planner: it commands picking up the bowl and placing it on the stove, keeps the place command while it holds the bowl, and the bowl is on the stove after 12 seconds.">
-                <source src="static/video/cmp/libero_bowl_stove.webm?v=1129h" type="video/webm">
-                <source src="static/video/cmp/libero_bowl_stove.mp4?v=1129h" type="video/mp4">
+                <source src="static/video/cmp/libero_bowl_stove.webm?v=1201a" type="video/webm">
+                <source src="static/video/cmp/libero_bowl_stove.mp4?v=1201a" type="video/mp4">
               </video>
             </div>
             <figcaption><b>Video 3.</b> LIBERO-PRO: the zero-shot (base) planner and the InSync planner, neither trained on LIBERO, over the LIBERO-fine-tuned &pi;<sub>0.5</sub>; example episodes of one task instance. Commands that the verifier flags are in red.</figcaption>
@@ -408,15 +408,15 @@
             </div>
             <p class="swipe">Swipe sideways to see both planners &rarr;</p>
             <div class="cmp-stage">
-              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1080" poster="static/video/cmp/real_camera_car.jpg?v=1129h"
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1080" poster="static/video/cmp/real_camera_car.jpg?v=1201a"
                      aria-label="Real robot with two arms; task: put the camera into the blue bin and the toy car into the orange bin. Left, the zero-shot planner, a 67-second episode: the right arm picks up the camera and holds it at the blue bin without letting go while the planner repeats drop and release commands; the arm then carries the camera to the orange bin and lets go there. The planner commands dropping the camera into the orange bin, then placing the toy car into the blue bin, then placing the orange bin on the table while the arm holds the car. The car is released into the orange bin on top of the camera. After that the planner commands two drops with empty grippers, and the camera stays in the orange bin. Right, the InSync planner, the first 23 seconds of a 26-second episode: the left arm puts the camera into the blue bin and the right arm puts the car into the orange bin, 22 seconds in. The commands are shown without marks.">
-                <source src="static/video/cmp/real_camera_car.webm?v=1129h" type="video/webm">
-                <source src="static/video/cmp/real_camera_car.mp4?v=1129h" type="video/mp4">
+                <source src="static/video/cmp/real_camera_car.webm?v=1201a" type="video/webm">
+                <source src="static/video/cmp/real_camera_car.mp4?v=1201a" type="video/mp4">
               </video>
-              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1078" poster="static/video/cmp/real_pack_box.jpg?v=1129h"
+              <video class="cmp-video" muted loop playsinline controls preload="none" width="1920" height="1078" poster="static/video/cmp/real_pack_box.jpg?v=1201a"
                      aria-label="Real robot with two arms; task: place a car, a shoe, a toothbrush and a hammer into an open cardboard box. Left, the zero-shot planner, an 82-second episode: the left arm puts the shoe into the box, closes on the car four times before lifting it, and puts it into the box at 51 seconds; the right arm sets the hammer down at 66 seconds with its head in the box and its handle over the rim, and drops the toothbrush in at 78 seconds, where it ends propped on the hammer; the operator scores the episode a failure. Right, the InSync planner, a 58-second episode: shoe, car, hammer and toothbrush go into the box in the same order, the car landing upside down and the last object at 50 seconds, and the operator scores the episode a success. The commands are shown without marks.">
-                <source src="static/video/cmp/real_pack_box.webm?v=1129h" type="video/webm">
-                <source src="static/video/cmp/real_pack_box.mp4?v=1129h" type="video/mp4">
+                <source src="static/video/cmp/real_pack_box.webm?v=1201a" type="video/webm">
+                <source src="static/video/cmp/real_pack_box.mp4?v=1201a" type="video/mp4">
               </video>
             </div>
             <figcaption><b>Video 4.</b> Real robot: the zero-shot (base) planner and the InSync planner over one &pi;<sub>0.5</sub> per clip, fine-tuned for this robot on sub-task labels written by the InSync planner; example episodes, objects placed by hand. The commands are shown as the planner sent them, without marks. The world lines are written by hand from the recorded frames and gripper readings, as are the outcome labels of the first clip, whose InSync side stops when both objects are in their bins. In the second clip the outcome is the station operator&rsquo;s score.</figcaption>
@@ -496,8 +496,8 @@
 <div class="chart-tip" id="chart-tip" role="presentation"></div>
 
 <script src="static/js/data.js" charset="utf-8"></script>
-<script src="static/js/main.js?v=1129h" charset="utf-8"></script>
-<script src="static/js/fig4.js?v=1129h" charset="utf-8"></script>
-<script src="static/js/cmp.js?v=1129h" charset="utf-8"></script>
+<script src="static/js/main.js?v=1201a" charset="utf-8"></script>
+<script src="static/js/fig4.js?v=1201a" charset="utf-8"></script>
+<script src="static/js/cmp.js?v=1201a" charset="utf-8"></script>
 </body>
 </html>
